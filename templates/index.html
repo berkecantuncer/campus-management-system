@@ -158,6 +158,15 @@
             document.getElementById('use_gpa').checked = rule.cond.includes('gpa');
             document.getElementById('use_hour').checked = rule.cond.includes('hour');
             document.getElementById('use_failed').checked = rule.cond.includes('failed_lessons');
+            rule.cond.split(' and ').forEach(part => {
+                const [field, op, value] = part.split(' ');
+                if(field === 'failed_lessons') {
+                    document.getElementById('failed_val').value = value;
+                } else {
+                    document.getElementById(field + '_op').value = op;
+                    document.getElementById(field + '_val').value = value;
+                }
+            });
 
             document.getElementById('form-title').innerText = "📝 Kuralı Düzenle";
             document.getElementById('save-btn').innerText = "Değişiklikleri Kaydet";
