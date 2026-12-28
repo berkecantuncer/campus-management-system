@@ -1,23 +1,39 @@
-# 🎓 Campus Management System: Dynamic Rule Engine
+# Campus Management System: Dynamic Rule Engine
 
-This repository contains a full-stack web application designed to manage campus regulations through a dynamic, logic-based rule engine. Built with Python and Flask, it demonstrates core Software Engineering principles including Role-Based Access Control (RBAC), RESTful API design, and ORM-based database management.
+A web application for managing campus rules, built with Python, Flask and SQLAlchemy.
 
-## 🌟 Key Features
+## Features
 
-* **Role-Based Access Control (RBAC):** Secure login system segregating users into `Admin` and `Student` roles with distinct dashboards and privileges.
-* **Dynamic Rule Engine:** Administrators can create, edit, and delete campus rules dynamically. Rules are built using logical operators (e.g., GPA > 3.0, Hour < 22, Failed Lessons status) and evaluated securely on the backend.
-* **Student Portal:** An interactive UI where students can query active campus rules against their current academic and scheduling status to receive immediate, logic-driven feedback.
-* **RESTful API:** Clean separation of concerns with backend API endpoints (`/api/rules`, `/api/login`, `/api/check-rule`) communicating with a Vanilla JavaScript frontend.
-* **Persistent Database:** Utilizes `Flask-SQLAlchemy` and `SQLite` for reliable storage of user credentials and complex rule logic.
+- **Role-based access control:** `admin` users can create, edit and delete rules. `student` users can only view and check them. The role is checked on the server for every request.
+- **Rule engine:** rules such as `gpa > 3.0 and hour < 22` are stored in the database and evaluated by a small parser that accepts only known fields and operators.
+- **REST API** with a vanilla JavaScript frontend.
 
-## 🛠️ Tech Stack
-* **Backend:** Python, Flask
-* **Database:** SQLite, SQLAlchemy (ORM)
-* **Frontend:** HTML5, CSS3, Vanilla JavaScript
-* **Environment:** Designed to run seamlessly locally or via Google Colab with proxy porting.
+## Security review
 
-## 🚀 How to Run
+I reviewed the first version of this project and fixed these problems with the help of an AI assistant:
 
-1. Clone the repository:
-   ```bash
-   git clone [https://github.com/your-username/campus-management-system.git](https://github.com/your-username/campus-management-system.git)
+| Problem | Fix |
+|---|---|
+| The API did not check who was calling it, so anyone could change rules without logging in | Server-side sessions and a role check on every rule endpoint |
+| Passwords were stored as plain text, with `123` as the default | Salted password hashes, no default password in the code |
+| Rule conditions were executed with `eval()` | An allow-list parser that never executes the text |
+| Rule text was inserted with `innerHTML` (stored XSS) | Text is added with `textContent` |
+
+Known limits: there is no login rate limiting, and the app uses Flask's development server, so it is not ready for production.
+
+## Run
+
+```bash
+git clone https://github.com/berkecantuncer/campus-management-system.git
+cd campus-management-system
+pip install -r requirements.txt
+python app.py
+```
+
+Open http://127.0.0.1:5000. The passwords for `admin` and `ogrenci` are printed once on the first run. To choose them yourself, set `ADMIN_PASSWORD` and `STUDENT_PASSWORD` before the first run. Set `SECRET_KEY` to keep users logged in after a restart.
+
+## Test
+
+```bash
+python -m unittest -v
+```
